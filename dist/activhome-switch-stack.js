@@ -1,4 +1,4 @@
-// Activhome Switch Stack - v0.1.4 (no-build, dependency-free)
+// Activhome Switch Stack - v0.1.5 (no-build, dependency-free)
 // Type: custom:activhome-switch-stack
 //
 // Goal:
@@ -508,7 +508,7 @@
 
         // Update icon
         const iconHost = row.querySelector(".entityIconHost");
-        const customIcon = entityOn ? meta?.iconOn : meta?.iconOff;
+        const customIcon = meta?.customIcon || '';
 
         if (iconHost && stateObj) {
           const currentCustom = iconHost.dataset.customIcon || "";
@@ -757,8 +757,7 @@
         const stateObj = hass?.states?.[entityId];
         const scriptEntity = (it?.play_script || "").trim();
         const scriptObj = scriptEntity ? hass?.states?.[scriptEntity] : undefined;
-        const iconOn = String(it?.icon_on || "").trim();
-        const iconOff = String(it?.icon_off || "").trim();
+        const customIcon = String(it?.icon || "").trim();
         const powerService = (it?.power_service || "").trim();
         const activeStates = Array.isArray(it?.active_states) && it.active_states.length
           ? it.active_states.map((v) => String(v))
@@ -770,7 +769,7 @@
           entityId;
 
         // Keep per-entity metadata for incremental updates
-        this._itemMeta.set(entityId, { scriptEntity, iconOn, iconOff, powerService, activeStates });
+        this._itemMeta.set(entityId, { scriptEntity, customIcon, powerService, activeStates });
 
         const entityOn = activeStates.includes(stateObj?.state);
         const scriptRunning = scriptObj?.state === "on";
@@ -812,7 +811,7 @@
         // Setup entity icon
         const iconHost = row.querySelector(".entityIconHost");
         if (iconHost && hass && stateObj) {
-          const customIcon = entityOn ? iconOn : iconOff;
+          const customIcon = customIcon
 
           if (customIcon) {
             iconHost.innerHTML = `<ha-icon icon="${escapeHtml(customIcon)}"></ha-icon>`;
@@ -972,8 +971,7 @@
           {
             entity: "switch.example",
             play_script: "script.example",
-            icon_on: "",
-            icon_off: "",
+            icon: "",
             power_service: "",
             navigation_path: "/dashboard/0",
             tap_action: { action: "navigate", navigation_path: "/dashboard/0" },
@@ -1221,8 +1219,7 @@ if (!merged.style) merged.style = "transparent";
           entity: "",
           name: "",
           play_script: "",
-          icon_on: "",
-          icon_off: "",
+          icon: "",
           power_service: "",
           navigation_path: "",
           tap_action: undefined,
@@ -1258,7 +1255,7 @@ if (!merged.style) merged.style = "transparent";
       // Clean item empties
       clean.items = (clean.items || []).map((it) => {
         const out = { ...it };
-        ["name", "play_script", "icon_on", "icon_off", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
+        ["name", "play_script", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
           if (out[k] === "" || out[k] == null) delete out[k];
         });
         return out;
@@ -1369,8 +1366,8 @@ if (!merged.style) merged.style = "transparent";
             },
             { name: "name", label: "Nom affiché (optionnel)", selector: { text: {} } },
             { name: "play_script", label: "Script Play (optionnel)", selector: { entity: { domain: "script" } } },
-            { name: "icon_on", label: "Icône état actif (optionnel)", selector: { text: {} } },
-            { name: "icon_off", label: "Icône état inactif (optionnel)", selector: { text: {} } },
+            { name: "icon_on", label: "Icône état actif (optionnel)", selector: { icon: {} } },
+            { name: "icon_off", label: "Icône état inactif (optionnel)", selector: { icon: {} } },
             { name: "power_service", label: "Service bouton Power (optionnel, ex: cover.close_cover)", selector: { text: {} } },
             { name: "navigation_path", label: "Navigation path (optionnel)", selector: { text: {} } },
             { name: "tap_action", label: "Navigation (UI native, optionnel)", selector: { ui_action: {} } },
@@ -1401,8 +1398,7 @@ if (!merged.style) merged.style = "transparent";
             entity: it.entity || "",
             name: it.name || "",
             play_script: it.play_script || "",
-            icon_on: it.icon_on || "",
-            icon_off: it.icon_off || "",
+            icon: it.icon || "",
             power_service: it.power_service || "",
             navigation_path: it.navigation_path || "",
             tap_action: it.tap_action || undefined,
@@ -1417,7 +1413,7 @@ if (!merged.style) merged.style = "transparent";
             const merged = { ...next.items[idx], ...v };
 
             // Clean empties in this item
-            ["name", "play_script", "icon_on", "icon_off", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
+            ["name", "play_script", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
               if (merged[k] === "" || merged[k] == null) delete merged[k];
             });
 
