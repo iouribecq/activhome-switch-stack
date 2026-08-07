@@ -1,4 +1,4 @@
-// Activhome Switch Stack - v0.1.3 (no-build, dependency-free)
+// Activhome Switch Stack - v0.1.4 (no-build, dependency-free)
 // Type: custom:activhome-switch-stack
 //
 // Goal:
@@ -757,8 +757,8 @@
         const stateObj = hass?.states?.[entityId];
         const scriptEntity = (it?.play_script || "").trim();
         const scriptObj = scriptEntity ? hass?.states?.[scriptEntity] : undefined;
-        const iconOn = (it?.icon_on || "").trim();
-        const iconOff = (it?.icon_off || "").trim();
+        const iconOn = String(it?.icon_on || "").trim();
+        const iconOff = String(it?.icon_off || "").trim();
         const powerService = (it?.power_service || "").trim();
         const activeStates = Array.isArray(it?.active_states) && it.active_states.length
           ? it.active_states.map((v) => String(v))
@@ -1369,8 +1369,8 @@ if (!merged.style) merged.style = "transparent";
             },
             { name: "name", label: "Nom affiché (optionnel)", selector: { text: {} } },
             { name: "play_script", label: "Script Play (optionnel)", selector: { entity: { domain: "script" } } },
-            { name: "icon_on", label: "Icône état actif (optionnel)", selector: { icon: {} } },
-            { name: "icon_off", label: "Icône état inactif (optionnel)", selector: { icon: {} } },
+            { name: "icon_on", label: "Icône état actif (optionnel)", selector: { text: {} } },
+            { name: "icon_off", label: "Icône état inactif (optionnel)", selector: { text: {} } },
             { name: "power_service", label: "Service bouton Power (optionnel, ex: cover.close_cover)", selector: { text: {} } },
             { name: "navigation_path", label: "Navigation path (optionnel)", selector: { text: {} } },
             { name: "tap_action", label: "Navigation (UI native, optionnel)", selector: { ui_action: {} } },
