@@ -1,4 +1,4 @@
-// Activhome Switch Stack - v0.1.5 (no-build, dependency-free)
+// Activhome Switch Stack - v0.1.6 (no-build, dependency-free)
 // Type: custom:activhome-switch-stack
 //
 // Goal:
@@ -46,6 +46,15 @@
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#039;");
+  }
+
+  function _normalizeIcon(value) {
+    if (typeof value === "string") return value.trim();
+    if (value && typeof value === "object") {
+      if (typeof value.icon === "string") return value.icon.trim();
+      if (typeof value.value === "string") return value.value.trim();
+    }
+    return "";
   }
 
   // --- Height helpers (row / total mode) -----------------------------------
@@ -508,7 +517,7 @@
 
         // Update icon
         const iconHost = row.querySelector(".entityIconHost");
-        const customIcon = meta?.customIcon || '';
+        const customIcon = meta?.icon || "";
 
         if (iconHost && stateObj) {
           const currentCustom = iconHost.dataset.customIcon || "";
@@ -757,7 +766,7 @@
         const stateObj = hass?.states?.[entityId];
         const scriptEntity = (it?.play_script || "").trim();
         const scriptObj = scriptEntity ? hass?.states?.[scriptEntity] : undefined;
-        const customIcon = String(it?.icon || "").trim();
+        const icon = _normalizeIcon(it?.icon);
         const powerService = (it?.power_service || "").trim();
         const activeStates = Array.isArray(it?.active_states) && it.active_states.length
           ? it.active_states.map((v) => String(v))
@@ -769,7 +778,7 @@
           entityId;
 
         // Keep per-entity metadata for incremental updates
-        this._itemMeta.set(entityId, { scriptEntity, customIcon, powerService, activeStates });
+        this._itemMeta.set(entityId, { scriptEntity, icon, powerService, activeStates });
 
         const entityOn = activeStates.includes(stateObj?.state);
         const scriptRunning = scriptObj?.state === "on";
@@ -811,7 +820,7 @@
         // Setup entity icon
         const iconHost = row.querySelector(".entityIconHost");
         if (iconHost && hass && stateObj) {
-          const customIcon = customIcon
+          const customIcon = icon;
 
           if (customIcon) {
             iconHost.innerHTML = `<ha-icon icon="${escapeHtml(customIcon)}"></ha-icon>`;
@@ -1255,7 +1264,7 @@ if (!merged.style) merged.style = "transparent";
       // Clean item empties
       clean.items = (clean.items || []).map((it) => {
         const out = { ...it };
-        ["name", "play_script", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
+        ["name", "play_script", "icon", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
           if (out[k] === "" || out[k] == null) delete out[k];
         });
         return out;
@@ -1366,8 +1375,7 @@ if (!merged.style) merged.style = "transparent";
             },
             { name: "name", label: "Nom affiché (optionnel)", selector: { text: {} } },
             { name: "play_script", label: "Script Play (optionnel)", selector: { entity: { domain: "script" } } },
-            { name: "icon_on", label: "Icône état actif (optionnel)", selector: { icon: {} } },
-            { name: "icon_off", label: "Icône état inactif (optionnel)", selector: { icon: {} } },
+            { name: "icon", label: "Icône (optionnel)", selector: { icon: {} } },
             { name: "power_service", label: "Service bouton Power (optionnel, ex: cover.close_cover)", selector: { text: {} } },
             { name: "navigation_path", label: "Navigation path (optionnel)", selector: { text: {} } },
             { name: "tap_action", label: "Navigation (UI native, optionnel)", selector: { ui_action: {} } },
@@ -1413,7 +1421,7 @@ if (!merged.style) merged.style = "transparent";
             const merged = { ...next.items[idx], ...v };
 
             // Clean empties in this item
-            ["name", "play_script", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
+            ["name", "play_script", "icon", "power_service", "active_states", "navigation_path", "tap_action", "font_size"].forEach((k) => {
               if (merged[k] === "" || merged[k] == null) delete merged[k];
             });
 
@@ -1461,8 +1469,7 @@ if (!merged.style) merged.style = "transparent";
           entity: it.entity || "",
           name: it.name || "",
           play_script: it.play_script || "",
-          icon_on: it.icon_on || "",
-          icon_off: it.icon_off || "",
+          icon: it.icon || "",
           power_service: it.power_service || "",
           navigation_path: it.navigation_path || "",
           tap_action: it.tap_action || undefined,
