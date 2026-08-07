@@ -1,4 +1,4 @@
-// Activhome Switch Stack - v0.1.1 (no-build, dependency-free)
+// Activhome Switch Stack - v0.1.2 (no-build, dependency-free)
 // Type: custom:activhome-switch-stack
 //
 // Goal:
@@ -360,6 +360,12 @@
     }
   }
 
+  function _defaultActiveStates(entityId) {
+    const domain = String(entityId || "").split(".")[0];
+    if (domain === "cover") return ["open", "opening"];
+    return ["on"];
+  }
+
   class ActivhomeSwitchStack extends HTMLElement {
     set hass(hass) {
       this._hass = hass;
@@ -497,7 +503,7 @@
         const meta = this._itemMeta?.get?.(entityId);
         const activeStates = Array.isArray(meta?.activeStates) && meta.activeStates.length
           ? meta.activeStates
-          : ["on"];
+          : _defaultActiveStates(entityId);
         const entityOn = activeStates.includes(stateObj?.state);
 
         // Update icon
@@ -730,7 +736,7 @@
         const powerService = (it?.power_service || "").trim();
         const activeStates = Array.isArray(it?.active_states) && it.active_states.length
           ? it.active_states.map((v) => String(v))
-          : ["on"];
+          : _defaultActiveStates(entityId);
 
         const name =
           (it?.name || "").trim() ||
@@ -927,7 +933,6 @@
             icon_on: "",
             icon_off: "",
             power_service: "",
-            active_states: ["on"],
             navigation_path: "/dashboard/0",
             tap_action: { action: "navigate", navigation_path: "/dashboard/0" },
             font_size: ""
@@ -1177,7 +1182,6 @@ if (!merged.style) merged.style = "transparent";
           icon_on: "",
           icon_off: "",
           power_service: "",
-          active_states: [],
           navigation_path: "",
           tap_action: undefined,
           font_size: ""
@@ -1326,7 +1330,6 @@ if (!merged.style) merged.style = "transparent";
             { name: "icon_on", label: "Icône état actif (optionnel)", selector: { icon: {} } },
             { name: "icon_off", label: "Icône état inactif (optionnel)", selector: { icon: {} } },
             { name: "power_service", label: "Service bouton Power (optionnel, ex: cover.close_cover)", selector: { text: {} } },
-            { name: "active_states", label: "États actifs (optionnel)", selector: { text: { multiple: true } } },
             { name: "navigation_path", label: "Navigation path (optionnel)", selector: { text: {} } },
             { name: "tap_action", label: "Navigation (UI native, optionnel)", selector: { ui_action: {} } },
             {
@@ -1359,7 +1362,6 @@ if (!merged.style) merged.style = "transparent";
             icon_on: it.icon_on || "",
             icon_off: it.icon_off || "",
             power_service: it.power_service || "",
-            active_states: Array.isArray(it.active_states) ? it.active_states : [],
             navigation_path: it.navigation_path || "",
             tap_action: it.tap_action || undefined,
             font_size: it.font_size || "",
@@ -1424,7 +1426,6 @@ if (!merged.style) merged.style = "transparent";
           icon_on: it.icon_on || "",
           icon_off: it.icon_off || "",
           power_service: it.power_service || "",
-          active_states: Array.isArray(it.active_states) ? it.active_states : [],
           navigation_path: it.navigation_path || "",
           tap_action: it.tap_action || undefined,
           font_size: it.font_size || "",
