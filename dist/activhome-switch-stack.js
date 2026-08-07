@@ -1,4 +1,4 @@
-// Activhome Switch Stack - v0.1.2 (no-build, dependency-free)
+// Activhome Switch Stack - v0.1.3 (no-build, dependency-free)
 // Type: custom:activhome-switch-stack
 //
 // Goal:
@@ -507,14 +507,31 @@
         const entityOn = activeStates.includes(stateObj?.state);
 
         // Update icon
-        const stateIcon = row.querySelector("ha-state-icon");
+        const iconHost = row.querySelector(".entityIconHost");
         const customIcon = entityOn ? meta?.iconOn : meta?.iconOff;
-        if (stateIcon && stateObj) {
-          stateIcon.hass = hass;
-          stateIcon.stateObj = stateObj;
-          if (customIcon) stateIcon.setAttribute("icon", customIcon);
-          else stateIcon.removeAttribute("icon");
-          stateIcon.style.color = entityOn ? YELLOW : "var(--primary-text-color)";
+
+        if (iconHost && stateObj) {
+          const currentCustom = iconHost.dataset.customIcon || "";
+          const wantedCustom = customIcon || "";
+
+          if (currentCustom !== wantedCustom) {
+            iconHost.innerHTML = wantedCustom
+              ? `<ha-icon icon="${escapeHtml(wantedCustom)}"></ha-icon>`
+              : `<ha-state-icon></ha-state-icon>`;
+            iconHost.dataset.customIcon = wantedCustom;
+          }
+
+          const stateIcon = iconHost.querySelector("ha-state-icon");
+          if (stateIcon) {
+            stateIcon.hass = hass;
+            stateIcon.stateObj = stateObj;
+            stateIcon.style.color = entityOn ? YELLOW : "var(--primary-text-color)";
+          }
+
+          const customHaIcon = iconHost.querySelector("ha-icon");
+          if (customHaIcon) {
+            customHaIcon.style.color = entityOn ? YELLOW : "var(--primary-text-color)";
+          }
         }
 
         // Update play running state (if applicable)
@@ -608,7 +625,16 @@
             cursor:pointer;
           }
 
+          .entityIconHost{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:48px;
+            height:var(--ah-row-height);
+          }
+
           ha-state-icon{ --mdc-icon-size:32px; }
+          .entityIconHost ha-icon{ --mdc-icon-size:32px; }
 
           .nameBtn{
             height: var(--ah-row-height);
@@ -763,7 +789,7 @@
 
         row.innerHTML = `
           <button class="iconBtn" data-action="more-info" aria-label="More info" tabindex="-1" type="button">
-            <ha-state-icon></ha-state-icon>
+            <span class="entityIconHost"></span>
           </button>
 
           <button class="nameBtn" data-action="name" aria-label="Navigate or more-info" tabindex="-1" type="button">
@@ -783,14 +809,30 @@
           </button>
         `;
 
-        // Setup ha-state-icon
-        const stateIcon = row.querySelector("ha-state-icon");
-        if (stateIcon && hass && stateObj) {
-          stateIcon.hass = hass;
-          stateIcon.stateObj = stateObj;
+        // Setup entity icon
+        const iconHost = row.querySelector(".entityIconHost");
+        if (iconHost && hass && stateObj) {
           const customIcon = entityOn ? iconOn : iconOff;
-          if (customIcon) stateIcon.setAttribute("icon", customIcon);
-          stateIcon.style.color = entityOn ? YELLOW : "var(--primary-text-color)";
+
+          if (customIcon) {
+            iconHost.innerHTML = `<ha-icon icon="${escapeHtml(customIcon)}"></ha-icon>`;
+            iconHost.dataset.customIcon = customIcon;
+
+            const customHaIcon = iconHost.querySelector("ha-icon");
+            if (customHaIcon) {
+              customHaIcon.style.color = entityOn ? YELLOW : "var(--primary-text-color)";
+            }
+          } else {
+            iconHost.innerHTML = `<ha-state-icon></ha-state-icon>`;
+            iconHost.dataset.customIcon = "";
+
+            const stateIcon = iconHost.querySelector("ha-state-icon");
+            if (stateIcon) {
+              stateIcon.hass = hass;
+              stateIcon.stateObj = stateObj;
+              stateIcon.style.color = entityOn ? YELLOW : "var(--primary-text-color)";
+            }
+          }
         }
 
         // Click handling
