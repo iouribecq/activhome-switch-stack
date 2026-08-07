@@ -1,4 +1,4 @@
-// Activhome Switch Stack - v0.1.6 (no-build, dependency-free)
+// Activhome Switch Stack - v0.1.7 (no-build, dependency-free)
 // Type: custom:activhome-switch-stack
 //
 // Goal:
@@ -492,8 +492,6 @@
     _updateFromHass() {
       const hass = this._hass;
 
-      // Cache item metadata for incremental updates (avoid rerender on hass updates)
-      this._itemMeta = new Map();
       if (!hass || !this.shadowRoot || !this._config) return;
 
       // Keep container theme vars in sync (dark/light mode, etc.) without rerendering
